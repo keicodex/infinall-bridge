@@ -250,10 +250,10 @@ def models(req: Request):
     return {"object": "list", "data": [{"id": m, "object": "model", "created": 0, "owned_by": "infinall"} for m, _ in MODELS]}
 
 @app.post("/v1/chat/completions")
-async def chat_completions(req: Request):
+def chat_completions(payload: dict, req: Request):
     bad = check_key(req)
     if bad: return bad
-    body = await req.json()
+    body = payload
     model = body.get("model", "")
     if model not in MODEL_IDS:
         return JSONResponse({"error": {"message": f"unknown model: {model}", "type": "invalid_request_error"}}, status_code=400)
