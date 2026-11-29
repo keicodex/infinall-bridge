@@ -27,6 +27,11 @@ Two design points worth knowing:
   platform announces the actually-routed model in its event stream, and the
   bridge forwards that as the response `model` field. A fallback is therefore
   visible in your logs, never silently hidden behind the requested label.
+- **Concurrency is threadpool-shaped on purpose.** Upstream responses can
+  take 100+ seconds, and all upstream I/O is blocking — so the chat handler
+  is a plain sync `def` and Starlette serves requests in parallel from its
+  threadpool. One slow chat never queues the others (or `/healthz`) behind
+  it.
 
 ## Models
 

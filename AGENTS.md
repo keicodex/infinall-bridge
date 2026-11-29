@@ -36,6 +36,14 @@ on `127.0.0.1:18612`. In production it sits behind a router as a custom node
 5. **No router/combo surgery without an explicit owner order.** Pairing the
    node, registering models, and wiring combos are separate decisions. A
    bridge change does not authorize catalog changes.
+6. **The chat handler must stay a plain `def` — never `async def`.** All
+   upstream I/O in this bridge is blocking (urllib + SSE reads that can run
+   100+ seconds). Inside an `async def` handler that freezes the event loop:
+   every other request — including `/healthz` — queues behind one slow chat
+   until clients time out. As a sync `def`, Starlette runs the handler in the
+   threadpool and requests proceed in parallel. This bug shipped once
+   (2026-11-29) and took the bridge down under member load; the fix is commit
+   `56c7252`. Do not "modernize" it back.
 
 ## Architecture in 60 seconds
 
