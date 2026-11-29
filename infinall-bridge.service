@@ -1,0 +1,20 @@
+[Unit]
+Description=infinall-bridge - Infinall Chat to OpenAI-compatible API bridge (localhost only)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/infinall-bridge
+Environment=HOME=/home/ubuntu
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStart=/home/ubuntu/muse2api/venv/bin/python -m uvicorn app:app --host 127.0.0.1 --port 18612
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target

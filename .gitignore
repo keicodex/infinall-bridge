@@ -1,0 +1,10 @@
+# Secrets — never commit these. Ever.
+config.json
+credential.json
+account.json
+*.env
+
+# Runtime noise
+__pycache__/
+*.pyc
+*.log
