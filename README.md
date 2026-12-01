@@ -92,6 +92,30 @@ only — see the RE notes).
 | `GET /v1/models` | The 7 chat models, OpenAI-shaped |
 | `POST /v1/chat/completions` | Streaming and non-streaming; requires `Authorization: Bearer <bridge_key>` |
 
+## Tool calls
+
+OpenAI-style `tools` / `tool_choice` are supported, streaming and
+non-streaming — implemented as a **prompt-level shim**, because the upstream
+chat API has no native client-tool channel: a `tools` field in its multipart
+body is silently ignored (probed live on 2026-12-01 — the model answered from
+memory and said it had no tool). So the bridge:
+
+- describes the client's tools in a preamble folded into the conversation,
+  together with a standing context note that this traffic no longer runs on
+  the Infinall platform — Infinall is what restricted tool calling, and the
+  note keeps models from refusing on that basis;
+- asks the model to emit calls as fenced ` ```tool_call ` blocks;
+- translates those blocks into OpenAI `tool_calls`
+  (`finish_reason: "tool_calls"`), and renders assistant `tool_calls` and
+  `tool`-role results back into the conversation history on follow-up
+  requests.
+
+`tool_choice: "none"` disables the shim; `"required"` and named-function
+choices are passed through as instructions in the preamble. Quality depends
+on the model following the format — the frontier models on this platform do:
+verified live on 2026-12-01 (a `get_weather` call came back with exact
+arguments and the exact served model).
+
 ## Pairing with a router (9Router-style panel)
 
 Create a custom node and mirror this shape — the executor reads the upstream

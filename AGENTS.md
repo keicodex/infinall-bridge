@@ -57,6 +57,12 @@ on `127.0.0.1:18612`. In production it sits behind a router as a custom node
     names the model that actually served
   - `GET /chat/api/models` — upstream catalog source of truth
 - Config: `config.json` → `{bridge_key, credential_path, port}`.
+- Tool calls are a **prompt-level shim** (`build_tool_preamble` /
+  `parse_tool_calls` in `app.py`): the upstream has NO native client-tool
+  channel (a multipart `tools` field is silently ignored — probed
+  2026-12-01). Do not go looking for one; extend the shim instead. The
+  preamble carries the owner's standing note that this traffic no longer
+  runs on Infinall, whose platform restricted tool calling.
 - Model list is a constant in `app.py` (`MODELS`) — keep it in sync with the
   upstream catalog and with the router's registered custom models.
 
@@ -98,6 +104,7 @@ on boot; the persisted rotation survives restarts. Check `/healthz` and
 - [ ] `GET /v1/models` lists exactly the intended ids
 - [ ] Router chat call per changed model → 200 + served `model` exact
 - [ ] One streaming call → proper OpenAI chunk stream
+- [ ] One `tools` request → `tool_calls` with `finish_reason: "tool_calls"`, and a follow-up carrying the tool result answers from it
 - [ ] `credential.json` mtime updated after a refresh (rotation persisted)
 - [ ] `git status` shows no `config.json` / `credential.json` staged — ever
 
