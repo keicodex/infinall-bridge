@@ -163,3 +163,5 @@ docs/REVERSE-ENGINEERING.md  upstream mechanics, auth flow, masking audit
 Production since 2026-11-29, serving a router catalog behind a combo layer.
 Image/video/audio surfaces were catalogued during the RE but are **not**
 bridged — chat only.
+
+*This project was made using [REA Bridge](https://github.com/keicodex/rea-bridge).*
